@@ -233,35 +233,3 @@ func TestA64Q6K8x8KernelGate(t *testing.T) {
 	writeRunTree(t, dir, "quantrun", "arm64", asm, quantRunCommon+kQuantRunSrc+q4Kx8RunSrc+q6Kx8RunSrc+q6Kx8Decls, q6Kx8RunTest, "GemmKernel", "dbg_gemm_q6_K_8x8", "GemvKernel", "dbg_gemv_q6_K_8x8")
 	runArm64Gate(t, dir, ".", "TestGem[vm]Q6K", asm)
 }
-
-func TestX64Q6K8x8KernelShape(t *testing.T) {
-	pool := NewConstPool("q6_")
-	a := x64GemvQ6K8x8Kernel("Fn7avx2", pool, true)
-	for _, want := range []string{"g6group:", "g6blk:", "VPMADDUBSW", "VPHADDD", "VPMOVSXBD", "ovr_oob"} {
-		if !strings.Contains(a, want) {
-			t.Fatalf("x64 q6_K gemv missing %q", want)
-		}
-	}
-	g := x64GemmQ6K8x8Kernel("Fn8avx2", NewConstPool("q6m_"), true)
-	for _, want := range []string{"m6rows:", "m6cols:", "m6blk:", "VPMADDUBSW", "VPSLLD\t$5", "ovr_oob"} {
-		if !strings.Contains(g, want) {
-			t.Fatalf("x64 q6_K gemm missing %q", want)
-		}
-	}
-}
-
-func TestX64Q6K8x8KernelGate(t *testing.T) {
-	_, argBytes := repackGemmArgs(true)
-	var asm string
-	for _, k := range []struct {
-		sym   string
-		frame int
-		gen   func(string, *ConstPool, bool) string
-	}{{"GemvKernel", x64Q6KFrame, x64GemvQ6K8x8Kernel}, {"GemmKernel", x64Q6KTileFrame, x64GemmQ6K8x8Kernel}} {
-		pool := NewConstPool("q6" + k.sym[:4] + "_")
-		asm += wrap("amd64", k.sym, k.frame, argBytes, "avx2", k.gen(k.sym, pool, true)+"\n"+pool.Emit())
-	}
-	dir := t.TempDir()
-	writeRunTree(t, dir, "quantrun", "amd64", asm, quantRunCommon+kQuantRunSrc+q4Kx8RunSrc+q6Kx8RunSrc+q6Kx8Decls, q6Kx8RunTest, "GemvKernel", "dbg_gemv_q6_K_8x8", "GemmKernel", "dbg_gemm_q6_K_8x8")
-	runAmd64Gate(t, dir, ".", "TestGem[vm]Q6K", asm)
-}

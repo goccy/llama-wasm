@@ -329,7 +329,10 @@ func Overrides() *Manifest {
 				Params: []string{"i32", "i64", "i64", "i64", "i64", "i32", "i32"},
 				Bodies: []Body{
 					body("dbg_gemv_q4_K_8x8", "arm64", "dotprod", 16, func(sym string, _ *ConstPool) string { return a64GemvQ4K8x8Kernel(sym, wide) }),
-					body("dbg_gemv_q4_K_8x8", "amd64", "avx2", x64Q4KFrame, func(sym string, p *ConstPool) string { return x64GemvQ4K8x8Kernel(sym, p, wide) }),
+					body("dbg_gemv_q4_K_8x8", "amd64", "avx512vnni", x64Kx8VNNIFrame, func(sym string, p *ConstPool) string {
+						return x64Kx8Kernel(sym, "avx512vnni", p, wide, false, x64Q4Kx8)
+					}),
+					body("dbg_gemv_q4_K_8x8", "amd64", "avx2", x64Kx8AVX2Frame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx2", p, wide, false, x64Q4Kx8) }),
 				},
 			},
 			{
@@ -339,7 +342,8 @@ func Overrides() *Manifest {
 				Params: []string{"i32", "i64", "i64", "i64", "i64", "i32", "i32"},
 				Bodies: []Body{
 					body("dbg_gemm_q4_K_8x8", "arm64", "i8mm", a64GemmQ4KFrame, func(sym string, _ *ConstPool) string { return a64GemmQ4K8x8Kernel(sym, wide) }),
-					body("dbg_gemm_q4_K_8x8", "amd64", "avx2", x64Q4KTileFrame, func(sym string, p *ConstPool) string { return x64GemmQ4K8x8Kernel(sym, p, wide) }),
+					body("dbg_gemm_q4_K_8x8", "amd64", "avx512vnni", x64Kx8VNNIFrame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx512vnni", p, wide, true, x64Q4Kx8) }),
+					body("dbg_gemm_q4_K_8x8", "amd64", "avx2", x64Kx8AVX2Frame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx2", p, wide, true, x64Q4Kx8) }),
 				},
 			},
 			{
@@ -349,7 +353,10 @@ func Overrides() *Manifest {
 				Params: []string{"i32", "i64", "i64", "i64", "i64", "i32", "i32"},
 				Bodies: []Body{
 					body("dbg_gemv_q5_K_8x8", "arm64", "dotprod", 16, func(sym string, _ *ConstPool) string { return a64GemvQ5K8x8Kernel(sym, wide) }),
-					body("dbg_gemv_q5_K_8x8", "amd64", "avx2", x64Q4KFrame, func(sym string, p *ConstPool) string { return x64GemvQ5K8x8Kernel(sym, p, wide) }),
+					body("dbg_gemv_q5_K_8x8", "amd64", "avx512vnni", x64Kx8VNNIFrame, func(sym string, p *ConstPool) string {
+						return x64Kx8Kernel(sym, "avx512vnni", p, wide, false, x64Q5Kx8)
+					}),
+					body("dbg_gemv_q5_K_8x8", "amd64", "avx2", x64Kx8AVX2Frame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx2", p, wide, false, x64Q5Kx8) }),
 				},
 			},
 			{
@@ -359,7 +366,8 @@ func Overrides() *Manifest {
 				Params: []string{"i32", "i64", "i64", "i64", "i64", "i32", "i32"},
 				Bodies: []Body{
 					body("dbg_gemm_q5_K_8x8", "arm64", "i8mm", a64GemmQ4KFrame, func(sym string, _ *ConstPool) string { return a64GemmQ5K8x8Kernel(sym, wide) }),
-					body("dbg_gemm_q5_K_8x8", "amd64", "avx2", x64Q4KTileFrame, func(sym string, p *ConstPool) string { return x64GemmQ5K8x8Kernel(sym, p, wide) }),
+					body("dbg_gemm_q5_K_8x8", "amd64", "avx512vnni", x64Kx8VNNIFrame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx512vnni", p, wide, true, x64Q5Kx8) }),
+					body("dbg_gemm_q5_K_8x8", "amd64", "avx2", x64Kx8AVX2Frame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx2", p, wide, true, x64Q5Kx8) }),
 				},
 			},
 			{
@@ -369,7 +377,10 @@ func Overrides() *Manifest {
 				Params: []string{"i32", "i64", "i64", "i64", "i64", "i32", "i32"},
 				Bodies: []Body{
 					body("dbg_gemv_q6_K_8x8", "arm64", "dotprod", 16, func(sym string, _ *ConstPool) string { return a64GemvQ6K8x8Kernel(sym, wide) }),
-					body("dbg_gemv_q6_K_8x8", "amd64", "avx2", x64Q6KFrame, func(sym string, p *ConstPool) string { return x64GemvQ6K8x8Kernel(sym, p, wide) }),
+					body("dbg_gemv_q6_K_8x8", "amd64", "avx512vnni", x64Kx8VNNIFrame, func(sym string, p *ConstPool) string {
+						return x64Kx8Kernel(sym, "avx512vnni", p, wide, false, x64Q6Kx8)
+					}),
+					body("dbg_gemv_q6_K_8x8", "amd64", "avx2", x64Kx8AVX2Frame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx2", p, wide, false, x64Q6Kx8) }),
 				},
 			},
 			{
@@ -379,7 +390,8 @@ func Overrides() *Manifest {
 				Params: []string{"i32", "i64", "i64", "i64", "i64", "i32", "i32"},
 				Bodies: []Body{
 					body("dbg_gemm_q6_K_8x8", "arm64", "i8mm", a64GemmQ6KFrame, func(sym string, _ *ConstPool) string { return a64GemmQ6K8x8Kernel(sym, wide) }),
-					body("dbg_gemm_q6_K_8x8", "amd64", "avx2", x64Q6KTileFrame, func(sym string, p *ConstPool) string { return x64GemmQ6K8x8Kernel(sym, p, wide) }),
+					body("dbg_gemm_q6_K_8x8", "amd64", "avx512vnni", x64Kx8VNNIFrame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx512vnni", p, wide, true, x64Q6Kx8) }),
+					body("dbg_gemm_q6_K_8x8", "amd64", "avx2", x64Kx8AVX2Frame, func(sym string, p *ConstPool) string { return x64Kx8Kernel(sym, "avx2", p, wide, true, x64Q6Kx8) }),
 				},
 			},
 			{
