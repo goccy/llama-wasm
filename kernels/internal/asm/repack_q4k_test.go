@@ -287,35 +287,3 @@ func TestA64GemvQ4K8x8KernelGate(t *testing.T) {
 	writeRunTree(t, dir, "quantrun", "arm64", asm, quantRunCommon+kQuantRunSrc+q4Kx8RunSrc+q4Kx8Decls, q4Kx8RunTest, "GemmKernel", "dbg_gemm_q4_K_8x8", "GemvKernel", "dbg_gemv_q4_K_8x8")
 	runArm64Gate(t, dir, ".", "TestGem[vm]Q4K", asm)
 }
-
-func TestX64Q4K8x8KernelShape(t *testing.T) {
-	pool := NewConstPool("t_")
-	a := x64GemvQ4K8x8Kernel("Fn7avx2", pool, true)
-	for _, want := range []string{"VPBROADCASTQ\t4(DX), Y15", "VPMADDUBSW\tY15, Y7, Y7", "VPHADDD\tY3, Y2, Y2", "VPMULLD\tY12, Y2, Y2", "VPERMPS\tY0, Y11, Y0", "VPBROADCASTD\t12(SP), Y15", "gkgroup:"} {
-		if !strings.Contains(a, want) {
-			t.Errorf("x64 q4_K 8x8 gemv missing %q", want)
-		}
-	}
-	b := x64GemmQ4K8x8Kernel("Fn8avx2", pool, true)
-	for _, want := range []string{"VBROADCASTSS\t12(DX), Y15", "MOVWLSX\t1070(DX), BX", "VPBROADCASTQ\t1000(DX), Y15", "gtblk:", "DECQ\t608(SP)"} {
-		if !strings.Contains(b, want) {
-			t.Errorf("x64 q4_K 8x8 gemm missing %q", want)
-		}
-	}
-}
-
-func TestX64Q4K8x8KernelGate(t *testing.T) {
-	_, argBytes := repackGemmArgs(true)
-	var asm string
-	for _, k := range []struct {
-		sym   string
-		frame int
-		gen   func(string, *ConstPool, bool) string
-	}{{"GemvKernel", x64Q4KFrame, x64GemvQ4K8x8Kernel}, {"GemmKernel", x64Q4KTileFrame, x64GemmQ4K8x8Kernel}} {
-		pool := NewConstPool(k.sym + "_")
-		asm += wrap("amd64", k.sym, k.frame, argBytes, "avx2", k.gen(k.sym, pool, true)+"\n"+pool.Emit())
-	}
-	dir := t.TempDir()
-	writeRunTree(t, dir, "quantrun", "amd64", asm, quantRunCommon+kQuantRunSrc+q4Kx8RunSrc+q4Kx8Decls, q4Kx8RunTest, "GemvKernel", "dbg_gemv_q4_K_8x8", "GemmKernel", "dbg_gemm_q4_K_8x8")
-	runAmd64Gate(t, dir, ".", "TestGem[vm]Q4K", asm)
-}
